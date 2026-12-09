@@ -22,7 +22,7 @@ Node.js 20.9 이상이 필요합니다.
 - ethers v6: 지갑 도구 페이지에서만 로드
 - Amazon Cognito(인증) + DynamoDB(회원 프로필·작업 기록): 서버 Route Handler가 AWS SDK v3로 호출, 토큰은 httpOnly 쿠키 (`docs/aws-members.md`)
 - Motion (`motion/react`): 스크롤 위치·포인터 좌표를 모션 값으로만 다루는 효과(헤더, 머리 빛, 자석 버튼, 절차 선)
-- Chart.js: 대시보드 가치 변화 차트에서만, 데이터가 준비된 뒤 로드
+- three.js 0.160.0: 대시보드 배경 3D 코인에서만 로드 (WebGL을 못 쓰면 CSS 코인으로 대신 표시)
 - Phosphor Icons (`@phosphor-icons/react/ssr`)
 - CSS Modules + 디자인 토큰(`src/app/globals.css`), 서체 Pretendard Variable
 
@@ -38,8 +38,8 @@ Node.js 20.9 이상이 필요합니다.
 | `/ipfs` | AI 모델 IPFS 보안 등록 API 소개 |
 | `/developers` · `/developers/guide` | API 카탈로그 · API 가이드 |
 | `/security` | 보안 아키텍처 |
-| `/dashboard` | 머스트리 코인 가치 변화 차트(MST·BTC·QQQ, 1일/1주/1달) · 운영 지갑 잔액 모니터링 |
-| `/api/market-data` | 차트용 일별 시세 (서버 함수, 30분 CDN 캐시) |
+| `/dashboard` | 파운데이션 달란트(FT) 모의 시세 · 1분 예측 게임 · 과거 차트 6문제 연습 (`src/app/dashboard/_ft/`) · 운영 지갑 잔액 모니터링 (`BalanceBoard.tsx`) |
+| `/api/market-data` | QQQ·BTC 일별 시세 (서버 함수, 30분 CDN 캐시). 지금은 이 API를 부르는 화면이 없음 |
 | `/agent` · `/api/agent` | Biz-Ops AI 에이전트 (회원 전용, 시범 운영 중이라 검색 비노출). 허용 계정은 내부용(고객 관리 포함), 그 밖의 회원은 공개용(고객사 정보 없음, 하루 횟수 제한). 서버 함수가 로그인·허용 목록을 확인하고 에이전트 게이트웨이로 넘긴다 |
 | `/login` · `/signup` · `/confirm` · `/forgot-password` | 로그인 · 회원가입 · 이메일 인증 코드 · 비밀번호 재설정 (Cognito) |
 | `/account` | 내 정보 조회·수정, 비밀번호 변경 (로그인 필요) |
@@ -144,5 +144,5 @@ public/
 - RWA 업로드 API(`/upload`)는 인증 없이 열려 있습니다 (서버 쪽 조치 필요).
 - 회원 인증은 Supabase에서 Cognito로 옮겼습니다. 기존 Supabase 회원은 `LEGACY_SUPABASE_MIGRATION=on`일 때 첫 로그인에서 옮겨집니다 (`docs/aws-members.md` 7절).
 - 개인정보처리방침은 기존 원문 그대로입니다. 실제 인증 수탁자(AWS: Cognito·DynamoDB, 이전 기간 동안 Supabase)가 목록에 없고, 꺼져 있는 Google 로그인을 안내하고 있어 검토가 필요합니다.
-- 차트 시세: QQQ의 1순위 원본인 Stooq가 서버 요청에 403을 돌려줘 지금은 Yahoo Finance(2순위)로 받습니다. 기존 대시보드가 먼저 시도하던 자체 API(`api.mustree.kr/api/market-history`)는 404(미구현)라 호출하지 않습니다. 서버에 구현되면 `MarketChart.tsx`의 `loadSeries`에 한 단계 추가하면 됩니다.
+- 차트 시세: QQQ의 1순위 원본인 Stooq가 서버 요청에 403을 돌려줘 지금은 Yahoo Finance(2순위)로 받습니다. 기존 대시보드가 먼저 시도하던 자체 API(`api.mustree.kr/api/market-history`)는 404(미구현)라 호출하지 않습니다. 서버에 구현되면 `src/server/market-data.ts`의 `loadSeries`에 한 단계 추가하면 됩니다.
 - 브릿지 원본 체인(JKK-TMZ) RPC 주소 `jkk.mst2.site`는 DNS가 풀리지 않아 브라우저 콘솔에 연결 실패가 남습니다(화면은 "조회 실패"로 안내).
